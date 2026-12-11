@@ -212,6 +212,7 @@ def redact_sensitive_data(text):
 
 # Sample Dossiers
 SAMPLES = {
+    "None (Upload Own PDF/TXT)": "",
     "1. Billionaire M&A Merger Deal": """STRICTLY CONFIDENTIAL — PROJECT TITANIUM (M&A TERM SHEET)
 Principal Buyer: Mr. Raghavendra Oberoi (Managing Partner, Oberoi Family Office)
 Direct Line: +91-9820112233 | Private Mail: r.oberoi@oberoicapital.in
@@ -226,9 +227,9 @@ Escrow Officer: claire.dubois@swissbank-private.ch | PAN: ZYXWV5432Q.""",
     "3. Startup Term Sheet & Cap Table": """SERIES-B CONFIDENTIAL TERM SHEET
 Lead Investor: Horizon Sovereign Fund | Contact: partner@horizonfund.io | +91-9988776655
 Founder PAN: PQRST1234L | Escrow Account: 112233445566
-Pre-Money Valuation: ₹850,00,000 ($10,200,000) | Wire Tranche 1: $4,500,000.""",
-    "None (Upload Own PDF/TXT)": ""
+Pre-Money Valuation: ₹850,00,000 ($10,200,000) | Wire Tranche 1: $4,500,000."""
 }
+
 
 # Sidebar
 st.sidebar.markdown("### ⚜️ SOVEREIGN CONTROLS")
