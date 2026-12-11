@@ -3,15 +3,19 @@ import re
 import time
 from pypdf import PdfReader
 
-# Page Configuration
-st.set_page_config(page_title="AEGIS VAULT | Billionaire Privacy AI", page_icon="💎", layout="wide")
+# Page Configuration (Sidebar Expanded by Default)
+st.set_page_config(
+    page_title="AEGIS VAULT | Billionaire Privacy AI",
+    page_icon="💎",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
 # Interactive 3D Moving Background & Luxury Glassmorphism CSS
 st.markdown("""
 <style>
 @import url('https://googleapis.com');
 
-/* Base Deep Obsidian Canvas */
 .stApp {
     background: #050507;
     color: #f8fafc;
@@ -19,7 +23,6 @@ st.markdown("""
     overflow-x: hidden;
 }
 
-/* 3D Animated Perspective Grid Floor */
 .cyber-grid-bg {
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
@@ -49,7 +52,6 @@ st.markdown("""
     100% { transform: perspective(500px) rotateX(65deg) translateY(60px); }
 }
 
-/* Floating 3D Rotating Sovereign Vault Ring */
 .vault-ring-1 {
     position: fixed;
     top: 12%; right: 6%;
@@ -84,7 +86,6 @@ st.markdown("""
     100% { transform: rotate(0deg); }
 }
 
-/* Luxury Header */
 .luxury-title {
     font-family: 'Cinzel', serif;
     font-size: 3.1rem;
@@ -106,7 +107,6 @@ st.markdown("""
     z-index: 2;
 }
 
-/* Interactive 3D Glass Cards */
 .glass-card {
     background: linear-gradient(145deg, rgba(28, 25, 23, 0.75) 0%, rgba(9, 9, 11, 0.85) 100%);
     backdrop-filter: blur(20px);
@@ -140,7 +140,6 @@ st.markdown("""
     color: #d4d4d8;
 }
 
-/* Primary Gold Button */
 div.stButton > button[kind="primary"] {
     background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%);
     color: #09090b;
@@ -161,7 +160,6 @@ div.stButton > button[kind="primary"]:hover {
     color: #000000;
 }
 
-/* Glass Text Areas & Uploader */
 .stTextArea textarea, [data-testid="stFileUploader"] {
     background: rgba(15, 15, 18, 0.82) !important;
     border: 1px solid rgba(212, 175, 55, 0.28) !important;
@@ -186,31 +184,34 @@ div.stButton > button[kind="primary"]:hover {
 st.markdown('<div class="luxury-title">💎 AEGIS SOVEREIGN VAULT</div>', unsafe_allow_html=True)
 st.markdown('<div class="luxury-subtitle">Zero-Trust Air-Gapped Document Redaction & Privacy Intelligence for Family Offices</div>', unsafe_allow_html=True)
 
-# Redaction Engine
+# Fixed Redaction Engine (Accurate Ordering)
 def redact_sensitive_data(text):
     stats = {"Emails": 0, "Phones": 0, "Financial IDs": 0, "Valuations": 0}
     
+    # 1. Emails
     emails = re.findall(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', text)
     stats["Emails"] = len(emails)
     text = re.sub(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', '█ [ENCRYPTED_EMAIL] █', text)
     
-    phones = re.findall(r'(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}', text)
-    stats["Phones"] = len(phones)
-    text = re.sub(r'(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}', '█ [ENCRYPTED_CONTACT] █', text)
-    
-    ids = re.findall(r'\b[A-Z]{5}[0-9]{4}[A-Z]{1}\b|\b\d{9,16}\b', text)
+    # 2. Financial IDs & Bank Accounts FIRST (11-18 digits or PAN)
+    ids = re.findall(r'\b[A-Z]{5}[0-9]{4}[A-Z]{1}\b|\b\d{11,18}\b', text)
     stats["Financial IDs"] = len(ids)
-    text = re.sub(r'\b[A-Z]{5}[0-9]{4}[A-Z]{1}\b|\b\d{9,16}\b', '█ [VAULT_ID_HIDDEN] █', text)
+    text = re.sub(r'\b[A-Z]{5}[0-9]{4}[A-Z]{1}\b|\b\d{11,18}\b', '█ [VAULT_ID_HIDDEN] █', text)
     
+    # 3. International & Indian Phone Numbers
+    phones = re.findall(r'\+\d{1,3}[-.\s]?\d{2,5}[-.\s]?\d{3,5}[-.\s]?\d{3,5}|\b\d{10}\b', text)
+    stats["Phones"] = len(phones)
+    text = re.sub(r'\+\d{1,3}[-.\s]?\d{2,5}[-.\s]?\d{3,5}[-.\s]?\d{3,5}|\b\d{10}\b', '█ [ENCRYPTED_CONTACT] █', text)
+    
+    # 4. Currency Valuations
     amounts = re.findall(r'[\$₹€£]\s?\d+(?:,\d+)*(?:\.\d+)?', text)
     stats["Valuations"] = len(amounts)
     text = re.sub(r'[\$₹€£]\s?\d+(?:,\d+)*(?:\.\d+)?', '█ [CLASSIFIED_VALUE] █', text)
     
     return text, stats, sum(stats.values())
 
-# Sample Dossiers Dictionary for Easy Testing
+# Sample Dossiers
 SAMPLES = {
-    "None (Paste or Upload Own)": "",
     "1. Billionaire M&A Merger Deal": """STRICTLY CONFIDENTIAL — PROJECT TITANIUM (M&A TERM SHEET)
 Principal Buyer: Mr. Raghavendra Oberoi (Managing Partner, Oberoi Family Office)
 Direct Line: +91-9820112233 | Private Mail: r.oberoi@oberoicapital.in
@@ -225,17 +226,18 @@ Escrow Officer: claire.dubois@swissbank-private.ch | PAN: ZYXWV5432Q.""",
     "3. Startup Term Sheet & Cap Table": """SERIES-B CONFIDENTIAL TERM SHEET
 Lead Investor: Horizon Sovereign Fund | Contact: partner@horizonfund.io | +91-9988776655
 Founder PAN: PQRST1234L | Escrow Account: 112233445566
-Pre-Money Valuation: ₹850,00,000 ($10,200,000) | Wire Tranche 1: $4,500,000."""
+Pre-Money Valuation: ₹850,00,000 ($10,200,000) | Wire Tranche 1: $4,500,000.""",
+    "None (Upload Own PDF/TXT)": ""
 }
 
-# Sidebar Controls
+# Sidebar
 st.sidebar.markdown("### ⚜️ SOVEREIGN CONTROLS")
-st.sidebar.info("Mode: **100% Air-Gapped Local Engine**\n\nZero external API calls. Your confidential files never leave memory.")
+st.sidebar.info("Mode: **100% Air-Gapped Engine**\n\nZero external API calls. Sensitive files stay in volatile memory.")
 
 st.sidebar.markdown("### 🧪 LIVE TEST SCENARIOS")
-selected_sample = st.sidebar.selectbox("Choose Sample Dossier to Test:", list(SAMPLES.keys()))
+selected_sample = st.sidebar.selectbox("Choose Sample Dossier:", list(SAMPLES.keys()))
 
-# Main Input Area
+# Input Zone
 col_up, col_txt = st.columns([1, 2])
 
 with col_up:
@@ -249,22 +251,21 @@ if uploaded_file is not None:
             input_text += page.extract_text() + "\n"
     else:
         input_text = uploaded_file.read().decode("utf-8")
-elif selected_sample != "None (Paste or Upload Own)":
+elif selected_sample != "None (Upload Own PDF/TXT)":
     input_text = SAMPLES[selected_sample]
 
 with col_txt:
-    raw_text = st.text_area("✍️ Or Paste Sensitive Dossier Below:", value=input_text, height=165)
+    raw_text = st.text_area("✍️ Classified Dossier Preview:", value=input_text, height=165)
 
-# Execute Button
+# Action Trigger
 if st.button("🛡️ EXECUTE ZERO-LEAK REDACTION", type="primary"):
     if raw_text.strip():
         with st.spinner("🔐 Scanning & Encrypting Classified Entities..."):
-            time.sleep(0.4)
+            time.sleep(0.3)
             clean_text, audit_stats, total_threats = redact_sensitive_data(raw_text)
         
         st.success(f"✅ VAULT SECURED: {total_threats} Sensitive Data Points Neutralized!")
         
-        # 3D Floating Glass Cards
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             st.markdown(f'<div class="glass-card"><div class="card-label">Emails Masked</div><div class="card-num">{audit_stats["Emails"]}</div></div>', unsafe_allow_html=True)
@@ -277,5 +278,6 @@ if st.button("🛡️ EXECUTE ZERO-LEAK REDACTION", type="primary"):
             
         st.markdown("<br>", unsafe_allow_html=True)
         
-        # Before & After Comparison
         left_pane, right_pane = st.columns(2)
+        with left_pane:
+            st.markdown("#### 🔓 Original Classified Dossier")
